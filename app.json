@@ -20,7 +20,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.johnsonenterprise.stackup",
-      "buildNumber": "9",
+      "buildNumber": "10",
       "infoPlist": {
         "NSCameraUsageDescription": "Used for profile photo upload.",
         "NSPhotoLibraryUsageDescription": "Used for profile photo upload.",

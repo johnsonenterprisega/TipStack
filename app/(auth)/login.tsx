@@ -24,7 +24,6 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [socialLoading, setSocialLoading] = useState<'google' | 'apple' | null>(null);
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
@@ -38,43 +37,6 @@ export default function LoginScreen() {
       Alert.alert('Sign In Failed', error.message);
     } else {
       router.replace('/(tabs)/home');
-    }
-  };
-
-  const handleGoogle = async () => {
-    setSocialLoading('google');
-    const { data, error } = await authService.signInWithGoogle();
-    setSocialLoading(null);
-    if (error) {
-      if (error.message?.includes('not enabled') || error.message?.includes('Unsupported provider')) {
-        Alert.alert(
-          'Google Sign-In Needs Activation',
-          'Google authentication has not been turned on in your Supabase dashboard yet. Please sign in with email/password or enable the Google provider in Supabase.'
-        );
-      } else {
-        Alert.alert('Google Sign-In Failed', error.message);
-      }
-    } else if (data?.url) {
-      if (Platform.OS === 'web' && typeof window !== 'undefined') {
-        window.location.href = data.url;
-      } else {
-        await WebBrowser.openAuthSessionAsync(data.url, 'stackup://auth/callback');
-      }
-    }
-  };
-
-  const handleApple = async () => {
-    setSocialLoading('apple');
-    const { data, error } = await authService.signInWithApple();
-    setSocialLoading(null);
-    if (error) {
-      Alert.alert('Apple Sign-In Failed', error.message);
-    } else if (data?.url) {
-      if (Platform.OS === 'web' && typeof window !== 'undefined') {
-        window.location.href = data.url;
-      } else {
-        await WebBrowser.openAuthSessionAsync(data.url, 'stackup://auth/callback');
-      }
     }
   };
 
@@ -99,50 +61,6 @@ export default function LoginScreen() {
             />
             <Text style={styles.title}>Welcome Back</Text>
             <Text style={styles.subtitle}>Earn it. Track it. Stack it.</Text>
-          </View>
-
-          {/* Social Buttons */}
-          <View style={styles.socialGroup}>
-            <TouchableOpacity
-              style={styles.socialButton}
-              onPress={handleGoogle}
-              disabled={!!socialLoading}
-              activeOpacity={0.82}
-            >
-              {socialLoading === 'google' ? (
-                <ActivityIndicator color={COLORS.textPrimary} />
-              ) : (
-                <>
-                  <Text style={styles.socialIcon}>G</Text>
-                  <Text style={styles.socialText}>Continue with Google</Text>
-                </>
-              )}
-            </TouchableOpacity>
-
-            {Platform.OS === 'ios' && (
-              <TouchableOpacity
-                style={[styles.socialButton, styles.appleButton]}
-                onPress={handleApple}
-                disabled={!!socialLoading}
-                activeOpacity={0.82}
-              >
-                {socialLoading === 'apple' ? (
-                  <ActivityIndicator color="#000" />
-                ) : (
-                  <>
-                    <Text style={styles.socialIcon}>🍎</Text>
-                    <Text style={[styles.socialText, styles.appleText]}>Continue with Apple</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            )}
-          </View>
-
-          {/* Divider */}
-          <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or sign in with email</Text>
-            <View style={styles.dividerLine} />
           </View>
 
           {/* Email Form */}
@@ -188,7 +106,7 @@ export default function LoginScreen() {
             <TouchableOpacity
               style={[styles.button, isLoading && styles.buttonDisabled]}
               onPress={handleLogin}
-              disabled={isLoading || !!socialLoading}
+              disabled={isLoading}
               activeOpacity={0.85}
             >
               {isLoading ? (
