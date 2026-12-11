@@ -16,6 +16,7 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as WebBrowser from 'expo-web-browser';
 import { authService } from '../../src/services/api';
+import { useAuthStore } from '../../src/store';
 import { COLORS, FONT_SIZES, SPACING, RADIUS } from '../../src/theme';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -23,20 +24,38 @@ WebBrowser.maybeCompleteAuthSession();
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async () => {
-    if (!email.trim() || !password.trim()) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password.trim()) {
       Alert.alert('Missing Info', 'Please enter your email and password.');
       return;
     }
     setIsLoading(true);
-    const { error } = await authService.signIn(email.trim().toLowerCase(), password);
-    setIsLoading(false);
-    if (error) {
-      Alert.alert('Sign In Failed', error.message);
-    } else {
-      router.replace('/(tabs)/home');
+    try {
+      let { data, error } = await authService.signIn(cleanEmail, password);
+
+      // Retry once with trimmed password in case of accidental leading/trailing spaces when pasting
+      if (error && password.trim() !== password) {
+        const retry = await authService.signIn(cleanEmail, password.trim());
+        data = retry.data;
+        error = retry.error;
+      }
+
+      if (error) {
+        Alert.alert('Sign In Failed', error.message);
+      } else {
+        if (data?.session) {
+          useAuthStore.getState().setSession(data.session);
+        }
+        router.replace('/(tabs)/home');
+      }
+    } catch (e: any) {
+      Alert.alert('Sign In Failed', e?.message || 'Unable to sign in. Please check your connection and try again.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -76,6 +95,10 @@ export default function LoginScreen() {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
+                spellCheck={false}
+                textContentType="emailAddress"
+                autoComplete="email"
+                returnKeyType="next"
               />
             </View>
             <View style={styles.inputGroup}>
@@ -93,14 +116,33 @@ export default function LoginScreen() {
                   <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
                 </TouchableOpacity>
               </View>
-              <TextInput
-                style={styles.input}
-                placeholder="Your password"
-                placeholderTextColor={COLORS.textMuted}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-              />
+              <View style={styles.passwordInputRow}>
+                <TextInput
+                  style={styles.passwordInput}
+                  placeholder="Your password"
+                  placeholderTextColor={COLORS.textMuted}
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  spellCheck={false}
+                  textContentType="password"
+                  autoComplete="password"
+                  returnKeyType="done"
+                  onSubmitEditing={handleLogin}
+                />
+                <TouchableOpacity
+                  onPress={() => setShowPassword((prev) => !prev)}
+                  style={styles.passwordToggleBtn}
+                  activeOpacity={0.7}
+                  accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  <Text style={styles.passwordToggleText}>
+                    {showPassword ? 'Hide' : 'Show'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
 
             <TouchableOpacity
@@ -189,6 +231,31 @@ const styles = StyleSheet.create({
     padding: SPACING.base,
     fontSize: FONT_SIZES.base,
     color: COLORS.textPrimary,
+  },
+  passwordInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.md,
+  },
+  passwordInput: {
+    flex: 1,
+    padding: SPACING.base,
+    fontSize: FONT_SIZES.base,
+    color: COLORS.textPrimary,
+  },
+  passwordToggleBtn: {
+    paddingHorizontal: SPACING.base,
+    paddingVertical: SPACING.sm,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  passwordToggleText: {
+    fontSize: FONT_SIZES.xs,
+    fontWeight: '700',
+    color: COLORS.primary,
   },
   button: {
     backgroundColor: COLORS.primary,

@@ -304,8 +304,8 @@ export default function ProPaywallModal({
 
             <Text style={styles.disclaimer}>
               {selectedPlan === 'annual'
-                ? `14-day free trial, then ${annualPriceString}/yr. Cancel anytime in Settings before trial ends.`
-                : `${monthlyPriceString}/month, cancel anytime in Settings.`}
+                ? `14-day free trial, then ${annualPriceString}/yr. Auto-renews annually unless cancelled at least 24 hours before the end of the current period in Apple ID Settings.`
+                : `${monthlyPriceString}/month. Auto-renews monthly unless cancelled at least 24 hours before the end of the current period in Apple ID Settings.`}
             </Text>
 
             {/* Restore Purchases (Required by Apple Review) */}
@@ -328,11 +328,11 @@ export default function ProPaywallModal({
 
             {/* Legal */}
             <View style={styles.legalRow}>
-              <TouchableOpacity onPress={() => Linking.openURL('https://stackup.app/terms')}>
-                <Text style={styles.legalLink}>Terms of Service</Text>
+              <TouchableOpacity onPress={() => Linking.openURL('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/')}>
+                <Text style={styles.legalLink}>Terms of Use (EULA)</Text>
               </TouchableOpacity>
               <Text style={styles.legalDot}>•</Text>
-              <TouchableOpacity onPress={() => Linking.openURL('https://stackup.app/privacy')}>
+              <TouchableOpacity onPress={() => Linking.openURL('https://github.com/johnsonenterprisega/TipStack/blob/main/legal/PRIVACY_POLICY.md')}>
                 <Text style={styles.legalLink}>Privacy Policy</Text>
               </TouchableOpacity>
             </View>

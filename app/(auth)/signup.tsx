@@ -121,6 +121,10 @@ export default function SignUpScreen() {
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                spellCheck={false}
+                textContentType="newPassword"
               />
             </View>
 
@@ -155,11 +159,11 @@ export default function SignUpScreen() {
 
             <Text style={styles.legal}>
               By signing up you agree to our{' '}
-              <Text style={styles.legalLink} onPress={() => Linking.openURL('https://stackup.app/terms')}>
-                Terms of Service
+              <Text style={styles.legalLink} onPress={() => Linking.openURL('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/')}>
+                Terms of Use (EULA)
               </Text>{' '}
               and{' '}
-              <Text style={styles.legalLink} onPress={() => Linking.openURL('https://stackup.app/privacy')}>
+              <Text style={styles.legalLink} onPress={() => Linking.openURL('https://github.com/johnsonenterprisega/TipStack/blob/main/legal/PRIVACY_POLICY.md')}>
                 Privacy Policy
               </Text>
               . US users only.
